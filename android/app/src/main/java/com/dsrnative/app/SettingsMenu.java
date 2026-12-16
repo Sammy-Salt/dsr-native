@@ -100,7 +100,7 @@ public final class SettingsMenu {
         sRunningDriver = runningDriver == null || runningDriver.isEmpty() ? "system" : runningDriver;
         sGameDir = gameDir;
         sDefaultGameDir = defaultGameDir;
-        Achievements.setDir(new File(settingsPath).getParentFile());
+        Achievements.setDir(new File(settingsPath).getParentFile(), activity.getAssets());
         Achievements.checkCompletion(activity);
         Map<String, String> v = readSettings();
         // Performance mode used to set the geometry cache to 64 MB, now 96 MB: a 64 it set (the value from before it
@@ -556,31 +556,6 @@ public final class SettingsMenu {
         final boolean iconsDone = found >= 2 * all;
         section(Strings.t("tab_trophies"));
 
-        // First visit without the icons: import them, or go on without (the import stays below until they are in).
-        if (!iconsDone && !"1".equals(mValues.get("trophy_icons_asked"))) {
-            mBody.addView(text(Strings.t("trophies_intro_t"), 15, TEXT, true));
-            note(Strings.t("trophies_intro"));
-            TextView imp = chip(Strings.t("trophies_import_zip"), false);
-            imp.setGravity(Gravity.CENTER);
-            imp.setOnClickListener(v -> pickIcons());
-            TextView skip = chip(Strings.t("trophies_continue"), false);
-            skip.setGravity(Gravity.CENTER);
-            skip.setOnClickListener(v -> {
-                writeSetting("trophy_icons_asked", "1");
-                showTab(TAB_TROPHIES);
-            });
-            LinearLayout.LayoutParams a1 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            a1.topMargin = dp(12);
-            mBody.addView(imp, a1);
-            LinearLayout.LayoutParams a2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            a2.topMargin = dp(8);
-            mBody.addView(skip, a2);
-            imp.requestFocus();
-            return;
-        }
-
         // "N of 41 unlocked", and per tier: its trophy, unlocked / all.
         int got = Achievements.unlockedCount();
         LinearLayout head = new LinearLayout(mA);
@@ -668,10 +643,14 @@ public final class SettingsMenu {
             mBody.addView(row, rlp);
         }
 
-        // Options (folded away): trophies on or off, the test notification, all achievements reset.
+        // Options (folded away): trophies on or off, custom icons, the test notification, all achievements reset.
         TextView fold = subsection("");
         int first = mBody.getChildCount();
         toggle("trophies_on", Strings.t("trophies_enable"), null, "1", "0", "1");
+        final TextView imp = chip(Strings.t("trophies_import_zip"), false);
+        imp.setGravity(Gravity.CENTER);
+        imp.setOnClickListener(v -> pickIcons());
+        addFull(imp);
         final TextView test = chip(Strings.t("trophies_test"), false);
         test.setGravity(Gravity.CENTER);
         test.setOnClickListener(v -> {

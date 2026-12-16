@@ -41,8 +41,9 @@ import java.util.Map;
  * kept (achievements.txt in the app folder, shared by every save, like a platform account's), the notification is
  * shown at the top left, and the settings menu's Trophies tab reads the list.
  *
- * Icons are not part of the app: they are read from the app folder's achievement_icons folder (the user's own copy,
- * names like enkindle.jpg and enkindle_locked.jpg). Without them a drawn cup stands in.
+ * Icons: the app ships the 82 achievement images as assets (achievement_icons/). Images the player puts in the
+ * app folder's achievement_icons folder (names like enkindle.jpg and enkindle_locked.jpg) take precedence.
+ * Without either, a drawn cup stands in.
  */
 final class Achievements {
     private Achievements() {}
@@ -131,11 +132,19 @@ final class Achievements {
 
     private static final String TAG = "DSRNative";
     private static File sDir;                       // the app folder
+    private static android.content.res.AssetManager sAssets;
+    private static final String ICON_ASSET_DIR = "achievement_icons";
+    private static java.util.Set<String> sAssetNames;
     private static final long[] sUnlockedAt = new long[COUNT];  // seconds since 1970; 0: locked
     private static boolean sLoaded;
 
-    /** Called at start with the app folder (where settings.txt is). */
-    static synchronized void setDir(File appDir) {
+    /** Called at start with the app folder (where settings.txt is) and the app's assets (the built-in icons). */
+    static synchronized void setDir(File appDir, android.content.res.AssetManager assets) {
+        if (assets != sAssets) {
+            sAssets = assets;
+            sAssetNames = null;
+            sIcons.clear();
+        }
         if (appDir == null || appDir.equals(sDir)) return;
         sDir = appDir;
         sLoaded = false;
@@ -282,17 +291,32 @@ final class Achievements {
 
     private static final Map<String, Bitmap> sIcons = new HashMap<>();
 
-    /** The icon from achievement_icons (its _locked one for a locked achievement), or null when it is not there. */
+    /** The icon from achievement_icons (custom first, then the built-in asset), or null when neither has it. */
     static synchronized Bitmap icon(int i, boolean locked) {
-        File dir = iconsDir();
-        if (dir == null || i < 0 || i >= COUNT) return null;
+        if (i < 0 || i >= COUNT) return null;
         String base = ICONS[i] + (locked ? "_locked" : "");
         if (sIcons.containsKey(base)) return sIcons.get(base);
         Bitmap b = null;
-        for (String ext : new String[] {".jpg", ".png", ".jpeg", ".webp"}) {
-            File f = new File(dir, base + ext);
-            if (f.isFile()) {
-                b = BitmapFactory.decodeFile(f.getPath());
+        File dir = iconsDir();
+        if (dir != null) {
+            for (String ext : IMAGE_EXTS) {
+                File f = new File(dir, base + ext);
+                if (f.isFile()) {
+                    b = BitmapFactory.decodeFile(f.getPath());
+                    if (b != null) break;
+                }
+            }
+        }
+        if (b == null) {
+            java.util.Set<String> assets = assetIconNames();
+            for (String ext : IMAGE_EXTS) {
+                if (!assets.contains(base + ext)) continue;
+                String path = ICON_ASSET_DIR + "/" + base + ext;
+                try (java.io.InputStream in = sAssets.open(path)) {
+                    b = BitmapFactory.decodeStream(in);
+                } catch (java.io.IOException e) {
+                    android.util.Log.w(TAG, "achievements: cannot read " + path, e);
+                }
                 if (b != null) break;
             }
         }
@@ -300,12 +324,36 @@ final class Achievements {
         return b;
     }
 
-    /** How many of the 82 icons are in achievement_icons. */
+    private static java.util.Set<String> assetIconNames() {
+        if (sAssets == null) return java.util.Collections.emptySet();
+        if (sAssetNames == null) {
+            java.util.Set<String> names = new java.util.HashSet<>();
+            try {
+                String[] list = sAssets.list(ICON_ASSET_DIR);
+                if (list != null) for (String n : list) names.add(n);
+            } catch (java.io.IOException e) {
+                android.util.Log.w(TAG, "achievements: cannot list " + ICON_ASSET_DIR, e);
+            }
+            sAssetNames = names;
+        }
+        return sAssetNames;
+    }
+
+    private static boolean iconExists(String base) {
+        File dir = iconsDir();
+        if (dir != null) {
+            for (String ext : IMAGE_EXTS) if (new File(dir, base + ext).isFile()) return true;
+        }
+        for (String ext : IMAGE_EXTS) if (assetIconNames().contains(base + ext)) return true;
+        return false;
+    }
+
+    /** How many of the 82 icons are available (custom files and built-in assets). */
     static int iconsFound() {
         int n = 0;
         for (int i = 0; i < COUNT; i++) {
-            if (icon(i, false) != null) n++;
-            if (icon(i, true) != null) n++;
+            if (iconExists(ICONS[i])) n++;
+            if (iconExists(ICONS[i] + "_locked")) n++;
         }
         return n;
     }
