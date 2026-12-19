@@ -137,3 +137,8 @@ cmake -S . -B build-host && cmake --build build-host -j
 On x86 it maps/relocates/binds and prints the import coverage report. On an arm64 Linux machine `--run` executes the game the same way the APK does (useful for debugging HLE without a phone).
 
 ## **NOTE: THE ASSISTANCE OF AI WAS HEAVILY USED DURING THIS PROJECT.**
+
+
+### Removable-storage diagnostics
+
+The `fix/sd-card-folder-handoff` branch adds Android removable-volume resolution and folder-picker handoff diagnostics. Build and device validation are still in progress; this is not yet a confirmed SD-card compatibility fix.
