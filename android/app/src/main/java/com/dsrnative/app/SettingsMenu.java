@@ -304,7 +304,7 @@ public final class SettingsMenu {
     // ---- folders ------------------------------------------------------------------------------------------------
 
     /** A folder picked with ACTION_OPEN_DOCUMENT_TREE as a file path (the app has "All files access"). */
-    static String treeToPath(Uri uri) {
+    static String treeToPath(Context context, Uri uri) {
         try {
             String id = DocumentsContract.getTreeDocumentId(uri);
             if (id == null) return null;
@@ -323,8 +323,7 @@ public final class SettingsMenu {
                 root = null;
                 try {
                     android.os.storage.StorageManager sm =
-                            (android.os.storage.StorageManager) android.app.ActivityThread.currentApplication()
-                                    .getSystemService(Context.STORAGE_SERVICE);
+                            (android.os.storage.StorageManager) context.getSystemService(Context.STORAGE_SERVICE);
                     if (sm != null && android.os.Build.VERSION.SDK_INT >= 30) {
                         for (android.os.storage.StorageVolume v : sm.getStorageVolumes()) {
                             String uuid = v.getUuid();
@@ -2649,7 +2648,7 @@ public final class SettingsMenu {
     }
 
     private void chooseGameFolder(Uri uri) {
-        String path = treeToPath(uri);
+        String path = treeToPath(mA, uri);
         String root = findGameRoot(path);
         if (root == null) {
             String partial = findPartialGameRoot(path);
