@@ -13,9 +13,9 @@ This repository is a community-maintained fork of [kvse/dsr-native](https://gith
 
 ## Project status
 
-The Android build and host test suites pass in GitHub Actions. The removable-storage changes have also been tested successfully on a **Motorola Moto G (2025), Android 16**, with the game data stored on a removable microSD card.
+The Android build and host test suites pass in GitHub Actions. The removable-storage changes have also been tested successfully, with the game data stored on a removable microSD card.
 
-Device compatibility varies. This is an early community fork and should be considered experimental outside the tested configuration. Performance depends heavily on the device's CPU, GPU, memory, graphics drivers, and thermal limits.
+Device compatibility varies. This is an early fork and should be considered experimental outside the tested configuration. Performance depends heavily on the device's CPU, GPU, memory, graphics drivers, and thermal limits.
 
 ### Current platform targets
 
@@ -49,15 +49,7 @@ The runtime inherits the following features from the upstream project (availabil
 4. Select the directory containing the extracted game data.
 5. Launch the game.
 
-### Method A — Import an NSP/XCI
-
-The upstream application supports selecting a game NSP/XCI and (optionally) its update file, then extracting the required content into the app's game directory. This method requires the appropriate keys from your own legally owned game setup.
-
-### Method B — Select an already-extracted game folder
-
-Extract the required game content with a tool of your choice. Select the folder containing the game's extracted data. The expected layout includes the executable at `exefs/main` and the required game archives, including `dvdbnd0.bhd5` and `dvdbnd0.bdt`. Depending on the game data layout, the runtime may also use additional archives and resource folders.
-
-Do not select an arbitrary parent folder that does not contain the game data. If the picker asks for a directory, select the actual game-data root (or the parent directory if the app's folder scanner is designed to locate the root beneath it).
+### Do not select an arbitrary parent folder that does not contain the game data. If the picker asks for a directory, select the actual game-data root (or the parent directory if the app's folder scanner is designed to locate the root beneath it).
 
 ### Using a microSD card
 
@@ -83,56 +75,6 @@ Log files include device information and runtime messages. When reporting a prob
 
 Please report reproducible issues through [GitHub Issues](https://github.com/Sammy-Salt/dsr-native/issues).
 
-## Building from source
-
-### GitHub Actions
-
-The repository includes a GitHub Actions workflow at `.github/workflows/build.yml`. Each push and pull request runs the Android APK build and host tests on x86-64 and ARM64.
-
-For a test build:
-1. Open the **Actions** tab.
-2. Select **Build**.
-3. Open a successful workflow run.
-4. Download the APK from the run's **Artifacts** section (artifact name begins with `dsr-native-apk-`).
-
-For a versioned release:
-1. Open **Actions → Build → Run workflow**.
-2. Enable **Publish a GitHub Release after the Android APK build**.
-3. Enter a semantic version tag such as `v0.1.0`.
-4. Start the workflow. If the Android build succeeds, the workflow creates the GitHub Release and attaches the APK.
-
-Normal pushes and pull requests do not publish releases. Test artifacts are temporary and expire according to GitHub's artifact-retention policy; GitHub Release assets are intended for stable distribution.
-
-### Android Studio / command line
-
-Open the `android/` directory in Android Studio with the Android SDK, NDK, and CMake installed, or build from a configured shell:
-
-```bash
-cd android
-gradle assembleDebug
-```
-
-The Android project currently targets `arm64-v8a` and Android API 29 or newer.
-
-### Host build and tests
-
-On Linux, the host build can be used to test the loader and HLE layer against a locally prepared game-data directory:
-
-```bash
-cmake -S . -B build-host
-cmake --build build-host -j
-./build-host/dsr_dryrun /path/to/DarkSoulsR --list --verbose
-```
-
-See the source tree and workflow for the authoritative build configuration and test commands.
-
-## Known limitations
-
-- Compatibility is device- and GPU-dependent.
-- The project may exhibit shader compilation stutter, texture flicker, graphics-driver issues, or performance drops.
-- Memory pressure can terminate the app, particularly on devices with limited RAM.
-- Removable-storage access depends on Android's storage provider and mount behavior; the Moto G (2025) / Android 16 configuration is verified, not every SD-card setup.
-- This project does not provide game files, firmware, keys, or a game download.
 
 ## Credits and upstream
 
