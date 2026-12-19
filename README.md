@@ -89,12 +89,19 @@ Please report reproducible issues through [GitHub Issues](https://github.com/Sam
 
 The repository includes a GitHub Actions workflow at `.github/workflows/build.yml`. Each push and pull request runs the Android APK build and host tests on x86-64 and ARM64.
 
+For a test build:
 1. Open the **Actions** tab.
 2. Select **Build**.
 3. Open a successful workflow run.
 4. Download the APK from the run's **Artifacts** section (artifact name begins with `dsr-native-apk-`).
 
-Workflow artifacts are temporary and expire according to GitHub's artifact-retention policy. Use a GitHub Release for stable, versioned distribution.
+For a versioned release:
+1. Open **Actions → Build → Run workflow**.
+2. Enable **Publish a GitHub Release after the Android APK build**.
+3. Enter a semantic version tag such as `v0.1.0`.
+4. Start the workflow. If the Android build succeeds, the workflow creates the GitHub Release and attaches the APK.
+
+Normal pushes and pull requests do not publish releases. Test artifacts are temporary and expire according to GitHub's artifact-retention policy; GitHub Release assets are intended for stable distribution.
 
 ### Android Studio / command line
 
