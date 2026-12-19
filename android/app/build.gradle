@@ -8,7 +8,7 @@ android {
     ndkVersion '26.1.10909125'
 
     defaultConfig {
-        applicationId 'com.dsrnative.app'
+        applicationId 'com.dsrnative.sdtest'
         // API 29+: ELF TLS (TLSDESC) used by the x18 transition code.
         minSdk 29
         targetSdk 34
