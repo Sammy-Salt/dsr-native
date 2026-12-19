@@ -504,7 +504,7 @@ public class GameActivity extends NativeActivity {
                     + "files: the one that contains the exefs folder, dvdbnd0.bdt and dvdbnd1.bdt.");
             return;
         }
-        String path = SettingsMenu.treeToPath(uri);
+        String path = SettingsMenu.treeToPath(this, uri);
         String root = path == null ? null : SettingsMenu.findGameRoot(path);
         if (root == null) {
             String partial = path == null ? null : SettingsMenu.findPartialGameRoot(path);
