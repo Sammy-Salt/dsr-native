@@ -304,7 +304,7 @@ public final class SettingsMenu {
     // ---- folders ------------------------------------------------------------------------------------------------
 
     /** A folder picked with ACTION_OPEN_DOCUMENT_TREE as a file path (the app has "All files access"). */
-    static String treeToPath(Uri uri) {
+    static String treeToPath(Context context, Uri uri) {
         try {
             String id = DocumentsContract.getTreeDocumentId(uri);
             if (id == null) return null;
@@ -314,11 +314,37 @@ public final class SettingsMenu {
             int c = id.indexOf(':');
             if (c < 0) return null;
             String volume = id.substring(0, c), rel = id.substring(c + 1);
-            String root = "primary".equalsIgnoreCase(volume) ? Environment.getExternalStorageDirectory().getPath()
-                                                             : "/storage/" + volume;
+            String root;
+            if ("primary".equalsIgnoreCase(volume)) {
+                root = Environment.getExternalStorageDirectory().getAbsolutePath();
+            } else {
+                // A SAF volume ID is normally the SD card UUID (for example, 1234-ABCD), but
+                // do not assume that concatenating it to /storage is the only valid mount path.
+                root = null;
+                try {
+                    android.os.storage.StorageManager sm =
+                            (android.os.storage.StorageManager) context.getSystemService(Context.STORAGE_SERVICE);
+                    if (sm != null && android.os.Build.VERSION.SDK_INT >= 30) {
+                        for (android.os.storage.StorageVolume v : sm.getStorageVolumes()) {
+                            String uuid = v.getUuid();
+                            File directory = v.getDirectory();
+                            if (uuid != null && uuid.equalsIgnoreCase(volume) && directory != null) {
+                                root = directory.getAbsolutePath();
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    android.util.Log.w("DSRNative", "game folder: could not resolve storage volume " + volume, e);
+                }
+                if (root == null) root = "/storage/" + volume;
+            }
             while (rel.endsWith("/")) rel = rel.substring(0, rel.length() - 1);
-            return rel.isEmpty() ? root : root + "/" + rel;
+            String path = rel.isEmpty() ? root : root + "/" + rel;
+            android.util.Log.i("DSRNative", "game folder: SAF tree " + uri + " -> document " + id + " -> path " + path);
+            return path;
         } catch (Exception e) {
+            android.util.Log.e("DSRNative", "game folder: could not convert SAF tree URI " + uri, e);
             return null;
         }
     }
@@ -2622,7 +2648,7 @@ public final class SettingsMenu {
     }
 
     private void chooseGameFolder(Uri uri) {
-        String path = treeToPath(uri);
+        String path = treeToPath(mA, uri);
         String root = findGameRoot(path);
         if (root == null) {
             String partial = findPartialGameRoot(path);

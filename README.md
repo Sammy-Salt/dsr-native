@@ -1,139 +1,137 @@
-# dsr-native — Dark Souls Remastered (Switch) native loader for Android
+# DSR Native — Dark Souls Remastered for Android
 
-<img alt="Static Badge" src="https://img.shields.io/badge/Android-10%2B-green?logo=android"> <img alt="Static Badge" src="https://img.shields.io/badge/Adreno-6xx%20%7C%207xx%20%7C%208xx-brightgreen"> <img alt="Static Badge" src="https://img.shields.io/badge/Mali-In Progress-yellowgreen"> <img alt="Static Badge" src="https://img.shields.io/badge/Xclipse-Experimental-yellow"> [![GitHub Downloads](https://img.shields.io/github/downloads/kvse/dsr-native/total?color=blue)](https://github.com)
+[![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com/)
+[![ARM64](https://img.shields.io/badge/Architecture-ARM64-blue)](https://developer.android.com/ndk/guides/abis)
+[![Build](https://github.com/Sammy-Salt/dsr-native/actions/workflows/build.yml/badge.svg)](https://github.com/Sammy-Salt/dsr-native/actions/workflows/build.yml)
 
+**DSR Native** is an Android launcher/runtime for the Nintendo Switch version of *Dark Souls Remastered*. It runs the game's original ARM64 executable on compatible ARM64 Android devices using a native compatibility layer.
 
-
-
-
-
-Runs the game's original ARM64 code (`exefs/main`) directly on an ARM64 Android device.
-
+This repository is a community-maintained fork of [kvse/dsr-native](https://github.com/kvse/dsr-native). The fork's first focus is reliable game-folder selection and removable microSD storage, alongside the upstream project's Android runtime and graphics features.
 
 > [!IMPORTANT]
-> **No game files are included for obvious reasons. You must obtain a legal copy of the Nintendo Switch version of Dark Souls: Remastered on your own, I cannot help you with this step.**
+> **Game data is not included.** You must supply your own legally obtained copy of *Dark Souls Remastered* for Nintendo Switch and prepare the required game files yourself. This project does not distribute game assets, firmware, prod.keys, title keys, or copyrighted game content.
 
+## Project status
 
-## Status
+The Android build and host test suites pass in GitHub Actions. The removable-storage changes have also been tested successfully on a **Motorola Moto G (2025), Android 16**, with the game data stored on a removable microSD card.
 
-Early development. Expect visual bugs and minor performance issues. Base v1.0.0 and Update v1.0.3 are supported.
+Device compatibility varies. This is an early community fork and should be considered experimental outside the tested configuration. Performance depends heavily on the device's CPU, GPU, memory, graphics drivers, and thermal limits.
 
-Tested with an AYN Thor, a OnePlus 6T, and MuMuPlayer using a 4:3 aspect ratio. Snapdragon chips are fully supported. Mali GPUs are mostly supported but still may experience issues. Xclipse and PowerVR GPUs have experimental support.
+### Current platform targets
 
+- Android 10 (API 29) or newer.
+- ARM64 (arm64-v8a) devices.
+- Snapdragon/Adreno devices have the broadest reported compatibility in the upstream project.
+- Mali and other GPU families may work but can have device-specific rendering or driver issues.
+- At least 6 GB RAM is recommended by the upstream project; devices with less memory may experience slowdowns or Android process termination.
 
+## Features
 
-## How does it run?
+The runtime inherits the following features from the upstream project (availability may vary by device):
 
+- Native execution of the game's ARM64 code.
+- In-game rendering, lighting, cutscenes, and audio.
+- Controller input, rumble, and configurable mapping.
+- Customizable on-screen touch controls.
+- FPS cap and frame-presentation options.
+- Aspect-ratio and render-scale settings.
+- Custom graphics-driver support.
+- FSR 1 support.
+- Mod support.
+- Game-file extraction and folder selection.
+- Removable-storage folder resolution and additional diagnostics in this fork.
 
-> [!NOTE]
-> Expect texture flickering and stuttering upon rendering in new areas. This will most likely happen the first time you load the game. Once loaded there should be no more glitching.
+## Installing
 
+1. Download and install the APK from the repository's GitHub Releases page when a release is published, or use the APK artifact attached to a successful GitHub Actions build.
+2. Launch DSR Native and grant the requested file access.
+3. Prepare the game files using one of the methods below.
+4. Select the directory containing the extracted game data.
+5. Launch the game.
 
-Runs at the Switch's default resolution of 720p. Most areas have been tested. **>6GB of RAM Recommended** 
+### Method A — Import an NSP/XCI
 
+The upstream application supports selecting a game NSP/XCI and (optionally) its update file, then extracting the required content into the app's game directory. This method requires the appropriate keys from your own legally owned game setup.
 
+### Method B — Select an already-extracted game folder
 
-The game is very playable with a stable **60FPS** on a Snapdragon 8 Gen 2 or equivalent, without changing any graphics settings in any area in the game. Temps average around the **60c~** mark, and RAM usage is low. 
+Extract the required game content with a tool of your choice. Select the folder containing the game's extracted data. The expected layout includes the executable at `exefs/main` and the required game archives, including `dvdbnd0.bhd5` and `dvdbnd0.bdt`. Depending on the game data layout, the runtime may also use additional archives and resource folders.
 
+Do not select an arbitrary parent folder that does not contain the game data. If the picker asks for a directory, select the actual game-data root (or the parent directory if the app's folder scanner is designed to locate the root beneath it).
 
-## Working features
+### Using a microSD card
 
-- [x] Working cutscenes and in-game rendering
-- [x] Full controller support, rumble, and custom mapping
-- [x] Working lighting
-- [x] Fully working audio, including NPC voice lines and sound effects
-- [x] 60FPS+ patch
-- [x] Mailbox frame presentation for lower input latency
-- [x] Customizable on-screen touch controls
-- [x] Proper aspect-ratio support
-- [x] Settings menu with various settings such as FPS cap, aspect ratio, frame presentation, etc.. 
-- [x] Custom driver support
-- [x] Render scale / Graphics options
-- [x] Several language options
-- [x] FSR 1 Support
-- [x] Mod support
-      
-## Roadmap
+This fork includes improved resolution of Android Storage Access Framework volume IDs, plus diagnostics around folder selection, validation, and the Java-to-native folder handoff.
 
-- [ ] Further performance optimizations
-- [ ] Expanding support for more phone gpus and chipsets, specifically Mali GPUs
-- [ ] Better touch controls
-- [ ] Dual-screen mod for AYN Thor / other dual-screen handhelds
+1. Keep the game data on the microSD card in a directory you can identify, for example `/storage/XXXX-XXXX/Games/Dark Souls/DSRNative/game`.
+2. Open the app's game-folder picker and select the directory containing the extracted game files.
+3. Confirm the app accepts the folder and try launching.
 
+**Verified:** a successful launch with game data on removable microSD storage on a Motorola Moto G (2025), Android 16. Other Android versions, manufacturers, SD-card formats, and document providers have not all been tested.
 
+## Troubleshooting and logs
 
+If the game does not start, check that the selected folder contains the expected executable and archives. Re-select the folder if the SD card was removed, remounted, or assigned a different volume identifier.
 
-## Logs
-
-Every launch writes a log file to the phone's shared storage:
-
-```
-Download/DSRNative/logs/dsr_YYYYMMDD_HHMMSS.txt
-```
-
-It contains device info, every runtime message, and (if the app crashes) a crash report with the
-faulting address translated to `main+0x...` offsets (look these up in Ghidra with the ELF from
-`tools/mkelf.py`), registers and a frame-pointer backtrace. Lines are written immediately, so the
-file is complete even after a crash. The same output also goes to logcat (`adb logcat -s "DSR/*"`).
-
-
-
-
-
-
-## Installing game files on the device
-**Method 1**
-> [!IMPORTANT]
-> Requires your own prod.keys file.
-
-
-Install the apk, launch it and give it permission to access files. Afterwards, select the game nsp/xci file along with its v1.0.3 update file (optional). The game will begin extracting the necessary files and place them inside "/Download/DSRNative/game/", and then boot the game from inside this folder.
-
-
-
-
-
-**Method 2**
-
-> [!NOTE]
-> You must extract the games **romfs** and **exefs** files to play the game. Method 1 already does this for you but if you prefer to do it yourself you can use a program like Ryubing to extract the files.
-
-Install the APK, launch it and give it permission to access files to create the necessary folders, then choose a directory to search for the game files. 
-
-Inside your game folder must be the extracted **romfs** files, along with the folders **movww**, **movjp**, and **exefs**. You must create the **exefs** folder and place your extracted **exefs** files inside.
-
-<img width="270" height="480" alt="Screenshot_20261110_204928_Top" src="https://github.com/user-attachments/assets/1f08d681-820d-40d6-a912-261bbbfcf294" />
-
-Folder structure should look like this.
-
-
-
-
-## Issues
-
-If you encounter any issues, please submit an issue on the repo and attach log files.
-
-
-
-## Building
-
-**GitHub Actions (no local tools needed)** — push this repo to GitHub. Every push runs
-`.github/workflows/build.yml`, which builds the debug APK (download it from the run page under
-*Artifacts* → `dsr-native-debug-apk`) and runs the runtime tests on x86-64 and arm64. You can also
-start a build by hand from the *Actions* tab (*Build* → *Run workflow*).
-Do not commit game files: the repo only contains source code, and `.gitignore` blocks game data.
-
-**Android Studio** — open `android/` in Android Studio (with NDK + CMake installed) and run. Or from a shell
-with the Android SDK configured: `cd android && gradle assembleDebug`.
-Requirements: arm64-v8a device, Android 10 (API 29) or newer.
-
-**Host tool** (Linux): builds the same loader and HLE layer for a dry run against the real game files:
+The app writes diagnostic logs under:
 
 ```
-cmake -S . -B build-host && cmake --build build-host -j
+Download/DSRNative/logs/
+```
+
+Log files include device information and runtime messages. When reporting a problem, attach the relevant `dsr_*.txt` and `dsr_*_logcat.txt` files. Include your Android version, device model, GPU, whether the game data is on internal storage or microSD, and the folder you selected. Never attach copyrighted game files, keys, or save data.
+
+Please report reproducible issues through [GitHub Issues](https://github.com/Sammy-Salt/dsr-native/issues).
+
+## Building from source
+
+### GitHub Actions
+
+The repository includes a GitHub Actions workflow at `.github/workflows/build.yml`. Each push and pull request runs the Android APK build and host tests on x86-64 and ARM64.
+
+1. Open the **Actions** tab.
+2. Select **Build**.
+3. Open a successful workflow run.
+4. Download the APK from the run's **Artifacts** section (artifact name begins with `dsr-native-apk-`).
+
+Workflow artifacts are temporary and expire according to GitHub's artifact-retention policy. Use a GitHub Release for stable, versioned distribution.
+
+### Android Studio / command line
+
+Open the `android/` directory in Android Studio with the Android SDK, NDK, and CMake installed, or build from a configured shell:
+
+```bash
+cd android
+gradle assembleDebug
+```
+
+The Android project currently targets `arm64-v8a` and Android API 29 or newer.
+
+### Host build and tests
+
+On Linux, the host build can be used to test the loader and HLE layer against a locally prepared game-data directory:
+
+```bash
+cmake -S . -B build-host
+cmake --build build-host -j
 ./build-host/dsr_dryrun /path/to/DarkSoulsR --list --verbose
 ```
 
-On x86 it maps/relocates/binds and prints the import coverage report. On an arm64 Linux machine `--run` executes the game the same way the APK does (useful for debugging HLE without a phone).
+See the source tree and workflow for the authoritative build configuration and test commands.
 
-## **NOTE: THE ASSISTANCE OF AI WAS HEAVILY USED DURING THIS PROJECT.**
+## Known limitations
+
+- Compatibility is device- and GPU-dependent.
+- The project may exhibit shader compilation stutter, texture flicker, graphics-driver issues, or performance drops.
+- Memory pressure can terminate the app, particularly on devices with limited RAM.
+- Removable-storage access depends on Android's storage provider and mount behavior; the Moto G (2025) / Android 16 configuration is verified, not every SD-card setup.
+- This project does not provide game files, firmware, keys, or a game download.
+
+## Credits and upstream
+
+This fork builds on the work in [kvse/dsr-native](https://github.com/kvse/dsr-native). Please consult the upstream repository for the original project's technical background, implementation history, and contributor credits. Fork-specific changes are maintained in [Sammy-Salt/dsr-native](https://github.com/Sammy-Salt/dsr-native).
+
+## Legal
+
+*Dark Souls Remastered* and all associated game assets are the property of their respective rights holders. DSR Native is an unofficial, community-developed project and is not affiliated with, endorsed by, or sponsored by FromSoftware, Bandai Namco Entertainment, Nintendo, or any other rights holder. Users are responsible for complying with applicable laws and the terms governing their own game copies.
+

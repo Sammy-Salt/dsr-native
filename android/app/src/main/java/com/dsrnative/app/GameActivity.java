@@ -86,10 +86,14 @@ public class GameActivity extends NativeActivity {
 
     /** The folder the player chose (holding exefs/main), once; null if none yet. */
     public static String takeGameFolder() {
-        if (sFolderState != 2) return null;
+        if (sFolderState != 2) {
+            android.util.Log.i("DSRNative", "game folder: native poll state=" + sFolderState + " (no folder ready)");
+            return null;
+        }
         String f = sFolder;
         sFolder = null;
         sFolderState = 0;
+        android.util.Log.i("DSRNative", "game folder: native consumed " + f);
         return f;
     }
 
@@ -504,8 +508,23 @@ public class GameActivity extends NativeActivity {
                     + "files: the one that contains the exefs folder, dvdbnd0.bdt and dvdbnd1.bdt.");
             return;
         }
-        String path = SettingsMenu.treeToPath(uri);
+        android.util.Log.i("DSRNative", "game folder: picker result uri=" + uri + " flags=0x"
+                + Integer.toHexString(data.getFlags()));
+        try {
+            int grantFlags = data.getFlags()
+                    & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            if (grantFlags != 0)
+                getContentResolver().takePersistableUriPermission(uri, grantFlags);
+        } catch (Exception e) {
+            // Some document providers do not offer persistable grants. The app's all-files permission
+            // remains the primary access path for native filesystem calls.
+            android.util.Log.w("DSRNative", "game folder: could not persist SAF permission for " + uri, e);
+        }
+        String path = SettingsMenu.treeToPath(this, uri);
+        android.util.Log.i("DSRNative", "game folder: resolved picker path=" + path);
         String root = path == null ? null : SettingsMenu.findGameRoot(path);
+        android.util.Log.i("DSRNative", "game folder: validation root=" + root
+                + (root == null && path != null ? " missing=" + SettingsMenu.missingGameFiles(path) : ""));
         if (root == null) {
             String partial = path == null ? null : SettingsMenu.findPartialGameRoot(path);
             if (partial != null)
@@ -521,6 +540,7 @@ public class GameActivity extends NativeActivity {
         }
         sFolder = root;
         sFolderState = 2;  // native code picks it up when the activity resumes
+        android.util.Log.i("DSRNative", "game folder: accepted " + root + "; handoff state=2");
     }
 
     // ---- dialogs over the full-screen game ------------------------------------------------------------------
