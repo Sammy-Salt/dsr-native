@@ -34,7 +34,7 @@ import java.util.zip.ZipOutputStream;
 final class LogShare {
     private LogShare() {}
 
-    static final String AUTHORITY = "com.dsrnative.app.logs";
+    static final String AUTHORITY = "com.dsrnative.sdtest.logs";
     private static final int RUNS = 4;  // this session and the three before it
     private static final Pattern RUN_LOG = Pattern.compile("dsr_\\d{8}_\\d{6}\\.txt");
 
